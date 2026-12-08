@@ -1,0 +1,111 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Emerson Sensi Hydro",
+        "description": "Sign in with your Sensi Hydro app account (mobile phone + password). Devices must already be bound in the app.",
+        "data": {
+          "mobile_phone": "Mobile phone",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "The login expired. Please enter your password again.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong phone number or password (or user does not exist)",
+      "cannot_connect": "Cannot reach the server, check your network",
+      "unknown": "Unknown error, check the logs"
+    },
+    "abort": {
+      "already_configured": "This account is already configured",
+      "reauth_successful": "Re-authentication successful"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)",
+          "enable_params": "Enable running-parameter sensors (water temp, frequency, diagnostics)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "device_mode": {
+        "name": "Running mode",
+        "state": {
+          "normal": "Normal",
+          "eco": "Eco",
+          "silent": "Silent",
+          "boost": "Boost heat",
+          "eco_silent": "Eco+Silent",
+          "eco_boost": "Eco+Boost",
+          "silent_boost": "Silent+Boost",
+          "eco_silent_boost": "Eco+Silent+Boost"
+        }
+      },
+      "system_mode": {
+        "name": "System mode",
+        "state": {
+          "off": "Off",
+          "cooling": "Cooling",
+          "fan": "Fan",
+          "heating": "Heating",
+          "drying": "Drying",
+          "offline": "Offline",
+          "unknown": "Unknown"
+        }
+      },
+      "current_temperature": {
+        "name": "Current temperature"
+      },
+      "target_temperature": {
+        "name": "Target temperature"
+      }
+    },
+    "switch": {
+      "sleep": {
+        "name": "Sleep"
+      },
+      "eco": {
+        "name": "Eco"
+      },
+      "silent": {
+        "name": "Silent"
+      },
+      "boost_heat": {
+        "name": "Boost heat"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "fault": {
+        "name": "Fault alarm"
+      }
+    },
+    "number": {
+      "fan_gear": {
+        "name": "Fan gear"
+      }
+    },
+    "button": {
+      "all_off": {
+        "name": "All off"
+      }
+    }
+  }
+}

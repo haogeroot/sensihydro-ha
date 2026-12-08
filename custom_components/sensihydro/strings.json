@@ -1,0 +1,111 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "艾默生心海悦 (Sensi Hydro)",
+        "description": "使用 Sensi 海悦 App 的账号登录(手机号 + 密码)。设备需已在 App 中完成绑定。",
+        "data": {
+          "mobile_phone": "手机号",
+          "password": "密码"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新认证",
+        "description": "登录已失效,请重新输入密码。",
+        "data": {
+          "password": "密码"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "手机号或密码错误(或用户不存在)",
+      "cannot_connect": "无法连接服务器,请检查网络后重试",
+      "unknown": "未知错误,请查看日志"
+    },
+    "abort": {
+      "already_configured": "该账号已配置",
+      "reauth_successful": "重新认证成功"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "选项",
+        "data": {
+          "scan_interval": "轮询间隔(秒)",
+          "enable_params": "启用运行参数传感器(水温/频率等诊断数据)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "device_mode": {
+        "name": "运行模式",
+        "state": {
+          "normal": "常规",
+          "eco": "节能",
+          "silent": "静音",
+          "boost": "强热",
+          "eco_silent": "节能+静音",
+          "eco_boost": "节能+强热",
+          "silent_boost": "静音+强热",
+          "eco_silent_boost": "节能+静音+强热"
+        }
+      },
+      "system_mode": {
+        "name": "系统模式",
+        "state": {
+          "off": "关机",
+          "cooling": "制冷",
+          "fan": "送风",
+          "heating": "制热",
+          "drying": "除湿",
+          "offline": "离线",
+          "unknown": "未知"
+        }
+      },
+      "current_temperature": {
+        "name": "当前温度"
+      },
+      "target_temperature": {
+        "name": "设定温度"
+      }
+    },
+    "switch": {
+      "sleep": {
+        "name": "睡眠"
+      },
+      "eco": {
+        "name": "节能"
+      },
+      "silent": {
+        "name": "静音"
+      },
+      "boost_heat": {
+        "name": "强热"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "在线"
+      },
+      "power": {
+        "name": "电源"
+      },
+      "fault": {
+        "name": "故障告警"
+      }
+    },
+    "number": {
+      "fan_gear": {
+        "name": "风速档位"
+      }
+    },
+    "button": {
+      "all_off": {
+        "name": "一键关机"
+      }
+    }
+  }
+}

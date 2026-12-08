@@ -1,0 +1,14 @@
+{
+  "domain": "sensihydro",
+  "name": "Emerson Sensi Hydro (艾默生心海悦)",
+  "codeowners": [
+    "@haogeroot"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/haogeroot/sensihydro-ha",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/haogeroot/sensihydro-ha/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
