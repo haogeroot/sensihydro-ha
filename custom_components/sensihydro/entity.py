@@ -21,14 +21,23 @@ from .coordinator import SensiHydroCoordinator
 _HAS_VIA_DEVICE_ID = "via_device_id" in getattr(DeviceInfo, "__annotations__", {})
 
 
-def via_host_kwargs(hass: HomeAssistant | None, host_serial: str) -> dict[str, Any]:
+def via_host_kwargs(
+    hass: HomeAssistant | None, host_serial: str, config_entry_id: str | None = None
+) -> dict[str, Any]:
     """Return DeviceInfo kwargs linking a child device to its host device."""
     if _HAS_VIA_DEVICE_ID:
         if hass is None:
             return {}
-        host = dr.async_get(hass).async_get_device(
-            identifiers={(DOMAIN, f"host_{host_serial}")}
-        )
+        reg = dr.async_get(hass)
+        identifier = (DOMAIN, f"host_{host_serial}")
+        # HA 2026.12 also deprecated identifier lookup via async_get_device;
+        # use the per-config-entry scoped lookup when available.
+        if config_entry_id is not None and hasattr(
+            reg, "async_get_device_by_identifier"
+        ):
+            host = reg.async_get_device_by_identifier(identifier, config_entry_id)
+        else:
+            host = reg.async_get_device(identifiers={identifier})
         return {"via_device_id": host.id} if host is not None else {}
     return {"via_device": (DOMAIN, f"host_{host_serial}")}
 
@@ -124,5 +133,5 @@ class SensiHydroUnitEntity(SensiHydroEntity):
             name=unit.get("name") or f"室内机 {self.unit_id}",
             manufacturer=MANUFACTURER,
             model="室内机 / 温控器",
-            **via_host_kwargs(self.hass, serial),
+            **via_host_kwargs(self.hass, serial, self.coordinator.config_entry.entry_id),
         )

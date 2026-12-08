@@ -229,7 +229,7 @@ class SensiHydroParamSensor(SensiHydroEntity, SensorEntity):
                     name=unit.get("name") or f"室内机 {self._unit_id}",
                     manufacturer=MANUFACTURER,
                     model="室内机 / 温控器",
-                    **via_host_kwargs(self.hass, serial),
+                    **via_host_kwargs(self.hass, serial, self.coordinator.config_entry.entry_id),
                 )
         return super().device_info
 
