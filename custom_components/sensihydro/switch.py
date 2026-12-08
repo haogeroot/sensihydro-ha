@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SensiHydroConfigEntry
-from .const import DEVICE_MODE_TO_FLAGS, MODIFY_SLEEP, UNIT_MODE_FAN
+from .const import MODIFY_SLEEP, UNIT_MODE_FAN
 from .coordinator import SensiHydroCoordinator
 from .entity import SensiHydroEntity, SensiHydroUnitEntity, handle_api_errors
 
@@ -86,8 +86,7 @@ class SensiHydroFlagSwitch(SensiHydroEntity, SwitchEntity):
 
     @property
     def _flags(self) -> tuple[bool, bool, bool]:
-        dev = self.device or {}
-        return DEVICE_MODE_TO_FLAGS.get(dev.get("deviceMode", "0"), (False, False, False))
+        return self.coordinator.effective_flags(self.device_id)
 
     @property
     def available(self) -> bool:
@@ -100,9 +99,11 @@ class SensiHydroFlagSwitch(SensiHydroEntity, SwitchEntity):
         return self._flags[self._flag_index]
 
     async def _async_set(self, on: bool) -> None:
-        flags = list(self._flags)
-        flags[self._flag_index] = on
-        await self.coordinator.async_device_set_flags(self.device_id, tuple(flags))
+        await self.coordinator.async_device_set_flag(
+            self.device_id, self._flag_index, on
+        )
+        # Optimistic UI feedback before the debounced poll lands.
+        self.async_write_ha_state()
 
     @handle_api_errors
     async def async_turn_on(self, **kwargs: Any) -> None:

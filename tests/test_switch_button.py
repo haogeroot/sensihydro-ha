@@ -99,3 +99,26 @@ async def test_fan_gear_number(hass: HomeAssistant, mock_api, setup_integration)
     assert payload["modifyVal"] == 5
     assert payload["windSpeed"] == 6
     assert payload["windModel"] == "0"
+
+
+async def test_consecutive_flag_toggles_combine(
+    hass: HomeAssistant, mock_api, setup_integration
+) -> None:
+    """Rapid eco+silent toggles must combine even with stale polling data.
+
+    The mocked device list always reports deviceMode "0"; the second toggle
+    must still send combination code "2" (eco+silent), not "3" (silent only).
+    """
+    await hass.services.async_call(
+        SWITCH_DOMAIN, SERVICE_TURN_ON,
+        {ATTR_ENTITY_ID: setup_integration["eco"]}, blocking=True,
+    )
+    mock_api["update_mode"].assert_awaited_with("101", "1")
+    await hass.services.async_call(
+        SWITCH_DOMAIN, SERVICE_TURN_ON,
+        {ATTR_ENTITY_ID: setup_integration["silent"]}, blocking=True,
+    )
+    mock_api["update_mode"].assert_awaited_with("101", "2")
+    # UI reflects the optimistic combined state immediately
+    assert hass.states.get(setup_integration["eco"]).state == "on"
+    assert hass.states.get(setup_integration["silent"]).state == "on"

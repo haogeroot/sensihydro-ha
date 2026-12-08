@@ -1,7 +1,9 @@
 """DataUpdateCoordinator for the Sensi Hydro cloud API."""
 from __future__ import annotations
 
+import asyncio
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
@@ -17,7 +19,9 @@ from .const import (
     CONF_SCAN_INTERVAL,
     DEFAULT_ENABLE_PARAMS,
     DEFAULT_SCAN_INTERVAL,
+    DEVICE_MODE_TO_FLAGS,
     DOMAIN,
+    FLAGS_TO_DEVICE_MODE,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -81,6 +85,11 @@ class SensiHydroCoordinator(DataUpdateCoordinator[SensiHydroData]):
         )
         self.api = api
         self.enable_params = entry.options.get(CONF_ENABLE_PARAMS, DEFAULT_ENABLE_PARAMS)
+        # Serialize host flag read-modify-write and keep optimistic state so
+        # rapid consecutive toggles (eco/silent/boost) combine correctly even
+        # before the next polling refresh lands.
+        self._flag_lock = asyncio.Lock()
+        self._pending_flags: dict[str, tuple[tuple[bool, bool, bool], float]] = {}
 
     async def _async_update_data(self) -> SensiHydroData:
         try:
@@ -98,6 +107,12 @@ class SensiHydroCoordinator(DataUpdateCoordinator[SensiHydroData]):
             if not dev_id:
                 continue
             data.devices[dev_id] = dev
+            pending = self._pending_flags.get(dev_id)
+            if (
+                pending is not None
+                and FLAGS_TO_DEVICE_MODE.get(pending[0]) == dev["deviceMode"]
+            ):
+                del self._pending_flags[dev_id]
             unit_ids: list[str] = []
             for raw_unit in await self.api.async_get_units(dev_id):
                 unit = _normalize_unit(dict(raw_unit))
@@ -159,15 +174,39 @@ class SensiHydroCoordinator(DataUpdateCoordinator[SensiHydroData]):
         await self.async_request_refresh()
         return result
 
-    async def async_device_set_flags(
-        self, device_id: str, flags: tuple[bool, bool, bool]
-    ) -> Any:
-        """Set the (eco, silent, boost) combination on the host."""
-        from .const import FLAGS_TO_DEVICE_MODE
+    def effective_flags(self, device_id: str) -> tuple[bool, bool, bool]:
+        """Return host (eco, silent, boost) flags, preferring recent commands.
 
-        mode = FLAGS_TO_DEVICE_MODE.get(flags)
-        if mode is None:
-            raise SensiHydroApiError("无效的运行模式组合")
-        result = await self.api.async_device_update_mode(device_id, mode)
+        Optimistic state expires after 30s or as soon as a poll confirms it,
+        so the UI stays responsive without masking later external changes.
+        """
+        pending = self._pending_flags.get(device_id)
+        if pending is not None:
+            flags, ts = pending
+            if time.monotonic() - ts < 30:
+                return flags
+            del self._pending_flags[device_id]
+        dev = (self.data.devices if self.data else {}).get(device_id) or {}
+        return DEVICE_MODE_TO_FLAGS.get(
+            dev.get("deviceMode", "0"), (False, False, False)
+        )
+
+    async def async_device_set_flag(
+        self, device_id: str, index: int, on: bool
+    ) -> Any:
+        """Set one host flag with a serialized read-modify-write.
+
+        The cloud API takes a single combination code, so concurrent toggles
+        must not read stale coordinator data and overwrite each other.
+        """
+        async with self._flag_lock:
+            flags = list(self.effective_flags(device_id))
+            flags[index] = on
+            new_flags = tuple(flags)
+            mode = FLAGS_TO_DEVICE_MODE.get(new_flags)
+            if mode is None:
+                raise SensiHydroApiError("无效的运行模式组合")
+            result = await self.api.async_device_update_mode(device_id, mode)
+            self._pending_flags[device_id] = (new_flags, time.monotonic())
         await self.async_request_refresh()
         return result

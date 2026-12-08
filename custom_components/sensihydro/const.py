@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from homeassistant.const import Platform
+
 DOMAIN: Final = "sensihydro"
 MANUFACTURER: Final = "Emerson / Copeland (谷轮环境科技)"
 
@@ -17,7 +19,14 @@ CONF_ENABLE_PARAMS: Final = "enable_params"
 DEFAULT_SCAN_INTERVAL: Final = 30
 DEFAULT_ENABLE_PARAMS: Final = True
 
-PLATFORMS: Final = ["climate", "switch", "sensor", "binary_sensor", "number", "button"]
+PLATFORMS: Final = [
+    Platform.CLIMATE,
+    Platform.SWITCH,
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.BUTTON,
+]
 
 # ---- 室内机(unit)模式码 ----
 UNIT_MODE_COOL: Final = "0"        # 冷风
