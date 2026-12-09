@@ -87,6 +87,9 @@ class SensiHydroClimate(SensiHydroUnitEntity, ClimateEntity):
     """One thermostat zone of the heat-pump system."""
 
     _attr_name = None
+    # Enables entity translations for the custom preset names below
+    # (floor_heat / heat_floor); the entity name still comes from the device.
+    _attr_translation_key = "unit"
     _attr_target_temperature_step = TEMP_STEP
     _attr_min_temp = TEMP_MIN
     _attr_max_temp = TEMP_MAX

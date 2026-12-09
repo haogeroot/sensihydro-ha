@@ -106,6 +106,19 @@
       "all_off": {
         "name": "一键关机"
       }
+    },
+    "climate": {
+      "unit": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "无",
+              "floor_heat": "地暖",
+              "heat_floor": "热风+地暖"
+            }
+          }
+        }
+      }
     }
   }
 }
